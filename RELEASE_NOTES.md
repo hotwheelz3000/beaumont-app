@@ -1,1 +1,1 @@
-First native build of Beaumont: the full game rewritten in SwiftUI, with logic fixes (Level 4 now plays, the cafe and delivery earn money, scenes stay in story order, skipping a crisis costs chaos, and the end score counts the lobby).
+First native build of Beaumont: the full game rewritten in SwiftUI, with logic fixes (Level 4 now plays, the cafe and delivery earn money, scenes stay in story order, skipping a crisis costs chaos, and the end score counts the lobby). No screen shake or haptics..

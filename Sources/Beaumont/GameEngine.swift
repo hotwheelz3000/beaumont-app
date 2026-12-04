@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import UIKit
 
 struct ChatItem: Identifiable, Equatable {
     enum Kind: Equatable {
@@ -58,7 +57,6 @@ final class GameEngine {
     private(set) var active = false
 
     // Effects the views react to.
-    private(set) var shakeCount = 0
     private(set) var levelCard: LevelCard?
     private(set) var confetti = false
     private(set) var lostFade = false
@@ -67,9 +65,6 @@ final class GameEngine {
 
     @ObservationIgnored private var waiter: CheckedContinuation<Int, Never>?
     @ObservationIgnored private var lostReason = ""
-    private var light: UIImpactFeedbackGenerator { UIImpactFeedbackGenerator(style: .light) }
-    private var heavy: UIImpactFeedbackGenerator { UIImpactFeedbackGenerator(style: .heavy) }
-    private var notify: UINotificationFeedbackGenerator { UINotificationFeedbackGenerator() }
 
     private var diff: Difficulty { data.difficulty(s.diff) }
 
@@ -79,7 +74,6 @@ final class GameEngine {
     func answer(_ index: Int) {
         guard let w = waiter else { return }
         waiter = nil
-        light.impactOccurred()
         panel = .none
         w.resume(returning: index)
     }
@@ -102,7 +96,6 @@ final class GameEngine {
         await wait(700 + Int.random(in: 0..<600))
         typing = nil
         items.append(ChatItem(kind: .incoming(character: character, text: text, title: nil, chaos: false)))
-        light.impactOccurred(intensity: 0.5)
     }
 
     private func reply(_ ch: Choice) async {
@@ -149,12 +142,10 @@ final class GameEngine {
                 system(summary.total > 160 ? "The Beaumont stands. Thirty rooms. Twelve people. No rent."
                     : summary.total > 100 ? "It wasn't easy. It was never going to be easy. But it's standing."
                     : "The building took some hits. So did the team. They're still there.")
-                notify.notificationOccurred(.success)
                 confetti = true
                 _ = await show(.end(summary))
             } else {
                 SaveStore.clear()
-                notify.notificationOccurred(.error)
                 lostFade = true
                 system("The building is quiet now. It was a fight worth fighting.")
                 _ = await show(.lost(LostSummary(
@@ -181,7 +172,6 @@ final class GameEngine {
                 s.scenario = 0
                 s.usedChaos = []
                 save()
-                notify.notificationOccurred(.success)
                 await showLevelCard()
                 if s.level <= 3 {
                     date("— Level \(s.level) —")
@@ -305,8 +295,6 @@ final class GameEngine {
         await wait(800)
         typing = nil
         items.append(ChatItem(kind: .incoming(character: ev.character, text: ev.msg, title: ev.title, chaos: true)))
-        heavy.impactOccurred()
-        shakeCount += 1
 
         var label = "How do you respond?"
         if case .crisis(let n) = kind { label = "Crisis \(n) of 9 — how do you respond?" }
@@ -338,7 +326,6 @@ final class GameEngine {
         if s.chaos >= 35 && !s.warn35 {
             s.warn35 = true; s.warn25 = true; s.warn15 = true
             system("🔴 CRITICAL — The building is destabilizing.")
-            heavy.impactOccurred()
             await say("gloria", "This is not sustainable. We are losing the floor. Everyone focus — right now.")
         } else if s.chaos >= 25 && !s.warn25 {
             s.warn25 = true; s.warn15 = true

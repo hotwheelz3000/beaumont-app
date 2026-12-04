@@ -105,17 +105,6 @@ struct BubbleShape: Shape {
     }
 }
 
-/// Horizontal shake, driven by a counter that goes up once per shake.
-struct ShakeEffect: GeometryEffect {
-    var animatableData: CGFloat
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        let progress = animatableData - animatableData.rounded(.down)
-        let dx = sin(progress * .pi * 6) * 9 * (1 - progress)
-        return ProjectionTransform(CGAffineTransform(translationX: dx, y: 0))
-    }
-}
-
 /// Buttons that squish slightly when pressed.
 struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

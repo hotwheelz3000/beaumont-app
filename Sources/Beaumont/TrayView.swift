@@ -340,7 +340,6 @@ private struct EndCard: View {
                 withAnimation(.snappy(duration: 0.1)) { shownScore = summary.total * i / steps }
             }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { showGrade = true }
-            UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
         }
     }
 }

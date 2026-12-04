@@ -11,8 +11,6 @@ struct ContentView: View {
                 ChatView(engine: engine)
                 TrayView(engine: engine, maxHeight: geo.size.height * 0.44)
             }
-            .modifier(ShakeEffect(animatableData: CGFloat(engine.shakeCount)))
-            .animation(.linear(duration: 0.45), value: engine.shakeCount)
         }
         .background(Color.white)
         .overlay {
